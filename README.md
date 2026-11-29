@@ -1,18 +1,28 @@
 # Nook & Ink
 
-**Versión 1.1 · Desarrollo de las primeras pantallas con Jetpack Compose**
+Versión 1.3 · Autenticación con Firebase
 
----
+## Resumen
 
-### Sobre el proyecto
+- Registro, inicio de sesión y recuperación de contraseña con Firebase.
+- Entrada como invitado: puede mirar los libros, pero no crear ni editar.
+- CRUD de libros en memoria (versión 1.2), que sigue funcionando.
+- Navegación con dos grupos de pantallas: acceso y área principal.
+- Menú lateral que se abre con una cuerda, barra superior y barra inferior.
+- Tema claro y oscuro con los colores del prototipo.
 
-Nook & Ink continúa su desarrollo pasando de la fase de diseño y prototipado a la creación de la aplicación. En esta versión se implementan las dos primeras pantallas utilizando Jetpack Compose: una estantería con libros de ejemplo y una pantalla de detalle con la información de cada libro.
+## Archivos nuevos
 
-### Esta versión incluye
+- app/google-services.json
+- model/UsuarioAuth.kt
+- data/AuthRepository.kt
+- ui/BarraSuperior.kt
+- ui/BarraInferior.kt
+- ui/MenuLateral.kt
+- ui/navegacion/Secciones.kt
+- ui/autenticacion/AuthUiState.kt
+- ui/autenticacion/AuthViewModel.kt
+- ui/autenticacion/PantallaLogin.kt
+- ui/autenticacion/PantallaRegistro.kt
+- ui/autenticacion/PantallaRecuperarClave.kt
 
-- Creación de la pantalla principal de estantería.
-- Pantalla de detalle de cada libro.
-- Conexión entre ambas pantallas mediante la gestión del estado en Compose.
-- Datos de ejemplo para mostrar los libros.
-- Adaptación de las pantallas a la orientación del dispositivo.
-- Estructura inicial preparada para futuras funcionalidades.
