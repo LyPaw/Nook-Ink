@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.example.nookink.model.Libro
-import com.example.nookink.ui.theme.ColorTablaDeMadera
+import com.example.nookink.ui.formulario.validarFormulario
 
 @Composable
 fun ConfirmDeleteDialog(libro: Libro, onDismiss: () -> Unit, onConfirm: () -> Unit) {
@@ -59,12 +59,12 @@ fun FormField(value: String, onValueChange: (String) -> Unit, label: String, err
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black,
-            focusedContainerColor = Color.White,
-            unfocusedContainerColor = Color.White,
-            focusedBorderColor = ColorTablaDeMadera,
-            unfocusedBorderColor = ColorTablaDeMadera
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            focusedBorderColor = MaterialTheme.colorScheme.outline,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline
         )
     )
 }
@@ -83,15 +83,10 @@ fun AddEditLibroDialog(
     var imagen by rememberSaveable { mutableStateOf(libroToEdit?.imagen ?: "") }
     val nota = valoracion.replace(',', '.').toDoubleOrNull()
 
-    val tituloError = if (titulo.isBlank()) "Obligatorio" else null
-    val lomoError = when {
-        tituloLomo.isBlank() -> "Obligatorio"
-        tituloLomo.length > 14 -> "Máximo 14 caracteres"
-        else -> null
-    }
-    val descripcionError = if (descripcion.isBlank()) "Obligatorio" else null
-    val valoracionError = if (nota == null || nota < 0.0 || nota > 5.0) "Escribe un número de 0 a 5" else null
-    val isFormValid = tituloError == null && lomoError == null && descripcionError == null && valoracionError == null
+    val errores = validarFormulario(titulo, tituloLomo, descripcion, valoracion)
+    val isFormValid = errores.titulo == null && errores.tituloLomo == null &&
+            errores.descripcion == null && errores.valoracion == null
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (libroToEdit == null) "Nuevo libro" else "Editar libro") },
@@ -100,11 +95,11 @@ fun AddEditLibroDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FormField(titulo, { titulo = it }, "Título *", if (showErrors) tituloError else null)
-                FormField(tituloLomo, { tituloLomo = it }, "Texto del lomo *", if (showErrors) lomoError else null)
-                FormField(descripcion, { descripcion = it }, "Descripción *", if (showErrors) descripcionError else null)
+                FormField(titulo, { titulo = it }, "Título *", if (showErrors) errores.titulo else null)
+                FormField(tituloLomo, { tituloLomo = it }, "Texto del lomo *", if (showErrors) errores.tituloLomo else null)
+                FormField(descripcion, { descripcion = it }, "Descripción *", if (showErrors) errores.descripcion else null)
                 SelectorDeColor(colorLomo) { colorLomo = it }
-                FormField(valoracion, { valoracion = it }, "Valoración (0 a 5) *", if (showErrors) valoracionError else null)
+                FormField(valoracion, { valoracion = it }, "Valoración (0 a 5) *", if (showErrors) errores.valoracion else null)
                 FormField(imagen, { imagen = it }, "URL de la portada (opcional)")
             }
         },
@@ -128,14 +123,17 @@ val PaletaLomo = listOf(
 @Composable
 fun SelectorDeColor(seleccionado: Int, onSeleccion: (Int) -> Unit) {
     Column(Modifier.padding(vertical = 8.dp)) {
-        Text("Color del lomo")
+        Text("Color del lomo", style = MaterialTheme.typography.bodyLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
             PaletaLomo.forEach { color ->
                 Box(
                     modifier = Modifier
                         .size(40.dp)
                         .background(color, CircleShape)
-                        .border(if (color.toArgb() == seleccionado) 3.dp else 1.dp, Color.Black, CircleShape)
+                        .border(
+                            if (color.toArgb() == seleccionado) 3.dp else 1.dp,
+                            MaterialTheme.colorScheme.onSurface,
+                            CircleShape)
                         .clickable { onSeleccion(color.toArgb()) }
                 )
             }

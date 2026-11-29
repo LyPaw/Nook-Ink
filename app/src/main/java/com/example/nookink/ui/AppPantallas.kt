@@ -2,28 +2,19 @@ package com.example.nookink.ui
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavType
@@ -38,21 +29,49 @@ import com.example.nookink.ui.dialogos.ConfirmDeleteDialog
 import com.example.nookink.ui.estanteria.PantallaEstanteria
 import com.example.nookink.ui.formulario.PantallaFormulario
 import com.example.nookink.ui.navegacion.Rutas
-import com.example.nookink.ui.theme.ColorFondoPantalla
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontWeight
+import com.example.nookink.ui.acercade.PantallaAcercaDe
+import kotlinx.coroutines.launch
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
 
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    var menuAbierto by remember { mutableStateOf(false) }
+
     val uiState = viewModel.uiState
     val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
+    val esDetalle = rutaActual == Rutas.DETALLE
+
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { mensaje ->
@@ -61,24 +80,123 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
         }
     }
 
-    // Un único Scaffold para toda la app
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text(
+                    text = "Nook & Ink",
+                    modifier = Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                NavigationDrawerItem(
+                    label = { Text("Estantería") },
+                    selected = rutaActual == Rutas.ESTANTERIA,
+                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        navController.popBackStack(Rutas.ESTANTERIA, inclusive = false)
+                    }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Nuevo libro") },
+                    selected = rutaActual == Rutas.FORMULARIO,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        irAlFormulario(navController)
+                    }
+                )
+                NavigationDrawerItem(
+                    label = { Text("Acerca de") },
+                    selected = rutaActual == Rutas.ACERCA_DE,
+                    icon = { Icon(Icons.Default.Menu, contentDescription = null) },
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        irAAcercaDe(navController)
+                    }
+                )
+            }
+        }
+    ){
     Scaffold(
-        containerColor = ColorFondoPantalla,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            BarraInferior(
-                estanteriaSeleccionada = rutaActual == Rutas.ESTANTERIA || rutaActual == Rutas.DETALLE,
-                libroSeleccionado = rutaActual == Rutas.FORMULARIO,
-                onEstanteria = { navController.popBackStack(Rutas.ESTANTERIA, inclusive = false) },
-                onLibro = { irAlFormulario(navController) }
+            NavigationBar {
+                NavigationBarItem(
+                    selected = rutaActual == Rutas.ESTANTERIA || esDetalle,
+                    onClick = { navController.popBackStack(Rutas.ESTANTERIA, inclusive = false) },
+                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
+                    label = { Text("Estantería") }
+                )
+                NavigationBarItem(
+                    selected = rutaActual == Rutas.FORMULARIO,
+                    onClick = { irAlFormulario(navController) },
+                    icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
+                    label = { Text("Libro") }
+                )
+            }
+        } ,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Nook & Ink",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    if (esDetalle) {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Volver"
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { irAlFormulario(navController) }) {
+                        Icon(Icons.Default.Add, contentDescription = "Nuevo libro")
+                    }
+                    IconButton(onClick = { menuAbierto = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
+                    }
+                    DropdownMenu(
+                        expanded = menuAbierto,
+                        onDismissRequest = { menuAbierto = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Nuevo libro") },
+                            onClick = {
+                                menuAbierto = false
+                                irAlFormulario(navController)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Acerca de") },
+                            onClick = {
+                                menuAbierto = false
+                                irAAcercaDe(navController)
+                            }
+                        )
+                    }
+                }
             )
-        }
+        },
     ) { innerPadding ->
 
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ){
         NavHost(
             navController = navController,
             startDestination = Rutas.ESTANTERIA,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
             exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
             popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) },
@@ -93,7 +211,8 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
                     onLibroClick = { libro ->
                         navController.navigate(Rutas.detalle(libro.id)) { launchSingleTop = true }
                     },
-                    onAddClick = { viewModel.onAddLibroClicked() }
+                    onAddClick = { viewModel.onAddLibroClicked() },
+                    onAbrirMenu = { scope.launch { drawerState.open() } }
                 )
             }
 
@@ -125,7 +244,13 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
                     }
                 )
             }
+
+            composable(Rutas.ACERCA_DE) {
+                PantallaAcercaDe(onVolver = { volver(navController) })
+            }
         }
+        }
+    }
     }
 
     // Confirmación de borrado, encima de la pantalla actual.
@@ -176,45 +301,10 @@ private fun irAlFormulario(navController: NavController) {
     }
 }
 
-@Composable
-private fun BarraInferior(
-    estanteriaSeleccionada: Boolean,
-    libroSeleccionado: Boolean,
-    onEstanteria: () -> Unit,
-    onLibro: () -> Unit
-) {
-    Surface() {
-        // El padding de la barra del sistema va fuera de la altura de 56 dp.
-        Row(modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            ItemBarra(Icons.Default.Home, "Estantería", estanteriaSeleccionada, onEstanteria, Modifier.weight(1f))
-            ItemBarra(Icons.Default.Add, "Libro", libroSeleccionado, onLibro, Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun ItemBarra(
-    icono: ImageVector,
-    etiqueta: String,
-    seleccionado: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier
-) {
-    val color = if (seleccionado) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Column(
-        modifier = modifier.fillMaxHeight().clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        // El texto de debajo ya describe la acción, así que el icono no lleva descripción.
-        Icon(icono, contentDescription = null, tint = color)
-        Text(
-            text = etiqueta,
-            fontSize = 11.sp,
-            fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
-            color = color
-        )
+// Abre "Acerca de" con el mismo patrón: sin apilar pantallas (UD4.3.7).
+private fun irAAcercaDe(navController: NavController) {
+    navController.navigate(Rutas.ACERCA_DE) {
+        popUpTo(Rutas.ESTANTERIA)
+        launchSingleTop = true
     }
 }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,10 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.nookink.model.Libro
-import com.example.nookink.ui.theme.ColorBordeLibro
-import com.example.nookink.ui.theme.ColorFondoPantalla
-import com.example.nookink.ui.theme.ColorFondoTarjetaBalda
-import com.example.nookink.ui.theme.ColorTablaDeMadera
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.nookink.R
@@ -35,27 +30,36 @@ import com.example.nookink.ui.theme.AppBibliotecaTheme
 
 
 // Cada balda sabe cuántos libros caben (6 o 3) y si lleva el libro "+" para añadir.
-private data class Balda(val libros: List<Libro>, val capacidad: Int, val conBotonAnadir: Boolean = false)
+private data class Balda(
+    val id: Int,
+    val libros: List<Libro>,
+    val capacidad: Int,
+    val conBotonAnadir: Boolean = false)
 
 private fun crearBaldas(libros: List<Libro>): List<Balda> {
 
     val baldas = mutableListOf<Balda>()
     var baldaActual = mutableListOf<Libro>()
-    var capacidad = 6
+    var capacidad = 5 // Un sitio reservado para la cuerda.
+    var numero = 0 //Esto es para el id
 
     libros.forEach { libro ->
         baldaActual.add(libro)
 
         if (baldaActual.size == capacidad) {
-            baldas.add(Balda(baldaActual, capacidad))
+            baldas.add(Balda(numero++, baldaActual, capacidad))
             baldaActual = mutableListOf()
-            capacidad = if (capacidad == 6) 3 else 6
+            capacidad = when (capacidad) {
+                5 -> 3
+                3 -> 6
+                else -> 3
+            }
         }
     }
 
     // La última balda (a medias, o una nueva si la anterior se llenó) lleva el libro "+".
     // Así también hay botón de añadir con la estantería vacía.
-    baldas.add(Balda(baldaActual, capacidad, conBotonAnadir = true))
+    baldas.add(Balda(numero, baldaActual, capacidad, conBotonAnadir = true))
 
     return baldas
 }
@@ -67,37 +71,44 @@ fun PantallaEstanteria(
     libros: List<Libro>,
     onLibroClick: (Libro) -> Unit,
     onAddClick: () -> Unit,
+    onAbrirMenu: () -> Unit,
     estadoDeLaLista: LazyListState = rememberLazyListState(),
 ) {
 
     val baldas = remember(libros) { crearBaldas(libros) }
 
-    // Scaffold deja el contenido dentro de la zona libre (sin tapar por las barras del sistema).
-    Scaffold(
-        containerColor = ColorFondoPantalla,
-        contentColor = Color.Black,
-    ) { innerPadding ->
-
+    // El Scaffold principal de AppPantallas ya aplica el padding de las barras del sistema.
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = estadoDeLaLista,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                Text(
-                    text = "NOOK & INK",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            if (libros.isEmpty()) {
+                item {
+                    Text(
+                        "Todavía no hay libros. Pulsa + para añadir uno.",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
             }
 
-            itemsIndexed(baldas) { index, balda ->
+            itemsIndexed(baldas, key = { _, balda -> balda.id }) { index, balda ->
                 TarjetaDeBalda(balda, index + 1, onLibroClick, onAddClick)
             }
         }
+        // Cuerda del prototipo: abre el menú lateral (fuera del temario).
+        Image(
+                painter = painterResource(id = R.drawable.cuerda),
+                contentDescription = "Abrir menú",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 25.dp)
+                    .height(170.dp)
+                    .clickable(onClick = onAbrirMenu)
+        )
     }
 }
 
@@ -105,8 +116,8 @@ fun PantallaEstanteria(
 // Tarjeta de Material con una balda: la fila de libros y la tabla de madera.
 @Composable
 private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro) -> Unit, onAddClick: () -> Unit) {
-    // Las baldas de 3 libros llevan decoración.
-    val hayDecoracion = balda.capacidad < 6
+    // Solo las baldas de 3 libros llevan decoración (la de 5 es la de la cuerda).
+    val hayDecoracion = balda.capacidad == 3
 
     // Balda 2 y 6: izquierda. Balda 4 y 8: derecha.
     val decoracionALaIzquierda = (numeroBalda / 2) % 2 == 1
@@ -120,7 +131,7 @@ private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(ColorFondoTarjetaBalda)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(12.dp)
         ) {
 
@@ -135,6 +146,11 @@ private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro)
 
                 if (hayDecoracion && decoracionALaIzquierda) {
                     Decoracion(Modifier.weight(3f))
+                }
+
+                // La cuerda ocupa el primer sitio de la primera balda.
+                if (numeroBalda == 1) {
+                    Spacer(Modifier.weight(1f))
                 }
 
                 balda.libros.forEach { libro ->
@@ -159,7 +175,7 @@ private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro)
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .background(ColorTablaDeMadera)
+                    .background(MaterialTheme.colorScheme.primary)
             )
         }
     }
@@ -175,13 +191,13 @@ private fun LomoDeLibro(libro: Libro, modifier: Modifier, onClick: () -> Unit) {
             .height(libro.altoEnDp.dp)
             .clickable(onClick = onClick)
             .background(libro.colorLomo)
-            .border(1.dp, ColorBordeLibro),
+            .border(1.dp, MaterialTheme.colorScheme.outline),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = libro.tituloLomo,
             color = Color.White,
-            fontSize = 11.sp,
+            style = MaterialTheme.typography.labelSmall,
             modifier = Modifier
                 .wrapContentWidth(unbounded = true)
                 .rotate(90f)
@@ -198,7 +214,7 @@ private fun LomoAnadir(modifier: Modifier, onClick: () -> Unit) {
             .height(110.dp)
             .clickable(onClick = onClick)
             .background(MaterialTheme.colorScheme.primaryContainer)
-            .border(1.dp, ColorBordeLibro),
+            .border(1.dp, MaterialTheme.colorScheme.outline),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -218,11 +234,13 @@ private fun Decoracion(modifier: Modifier) {
 
     Image(
         painter = painterResource(id = R.drawable.gato),
-        contentDescription = "Decoración sobre la balda",
+        contentDescription = null, //Como es una imagen decorativa, mejor que no se anuncie
         modifier = modifier.height(100.dp),
         contentScale = ContentScale.Fit
     )
 }
+
+
 
 @Preview(showBackground = true)
 @Composable
@@ -240,7 +258,8 @@ private fun PantallaEstanteriaPreview() {
                 )
             },
             onLibroClick = {},
-            onAddClick = {}
+            onAddClick = {},
+            onAbrirMenu = {}
         )
     }
 }

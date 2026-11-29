@@ -1,60 +1,57 @@
 package com.example.nookink.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = ColorTablaDeMaderaOscuro,
+    onPrimary = Color(0xFF2A2622),
+    primaryContainer = ColorFondoTarjetaBaldaOscuro,
+    onPrimaryContainer = Color(0xFFF5EFE6),
+    secondary =  Color(0xFFD8B48C),
+    onSecondary = Color(0xFF2A2622),
+    background = ColorFondoPantallaOscuro,
+    onBackground = Color(0xFFF5EFE6),
+    surface = ColorFondoTarjetaBaldaOscuro,
+    onSurface = Color(0xFFF5EFE6),
+    surfaceVariant = Color(0xFF3A342E),
+    onSurfaceVariant = Color(0xFFD8CFC2),
+    outline = ColorBordeLibroOscuro,
+    error = Color(0xFFFFB4AB)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    onSurface = Color(0xFF1A1A1A),          // texto escrito en los campos
-    onSurfaceVariant = Color(0xFF3A3A3A),   // etiquetas y bordes sin enfocar
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
+    primary = ColorTablaDeMadera,
+    onPrimary = Color(0xFF2A2622),
+    primaryContainer = ColorFondoTarjetaBalda,
+    onPrimaryContainer = Color(0xFF2A2622),
+    secondary = Color(0xFF6B4423),
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = ColorFondoPantalla,
+    onBackground = Color(0xFF1A1A1A),
+    surface = ColorFondoTarjetaBalda,
+    onSurface = Color(0xFF1A1A1A),
+    surfaceVariant = ColorFondoPantalla,
+    onSurfaceVariant = Color(0xFF3A3A3A),
+    outline = ColorBordeLibro,
+    error = Color(0xFFB3261E)
 )
 
+//Este metodo lo he cambiado entero, si tiene lo de dynamicColor coge el color del sistema y solo
+//se ponia o blanco o negro, poniendolo como lo tengo abajo si coge los colores que tu quieras,
+//esto lo he buscado porque no sabia como se ponia, tampoco tenemos que saberlo.
 @Composable
 fun AppBibliotecaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    modoOscuro: Boolean = isSystemInDarkTheme(),
+    contenido: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (modoOscuro) DarkColorScheme else LightColorScheme,
         typography = Typography,
-        content = content
+        content = contenido
     )
 }

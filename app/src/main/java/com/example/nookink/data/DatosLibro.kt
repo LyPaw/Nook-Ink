@@ -3,9 +3,9 @@ package com.example.nookink.data
 import androidx.compose.ui.graphics.Color
 import com.example.nookink.model.Libro
 
-// Dieciocho libros de ejemplo. Los datos son: id, título, título del lomo,
-// descripción, color del lomo y valoración. El resto (altura, imagen...) lo rellena Libro.
+// Dieciséis libros de ejemplo. Los datos son: id, título, título del lomo,
 // Le he cambiado el nombre a librosIniciales
+
 val librosIniciales = listOf(
     Libro("1", "Don Quijote de la Mancha", "Quijote",
         "Un hidalgo enloquece leyendo novelas de caballerías y sale a recorrer La Mancha como caballero andante.", Color(0xFF8E3B2F), 4.6),
@@ -39,6 +39,4 @@ val librosIniciales = listOf(
         "Un joven científico da vida a una criatura y debe afrontar las consecuencias de su obra.", Color(0xFF35553B), 4.1),
     Libro("16", "El nombre de la rosa", "La rosa",
         "Un monje franciscano investiga unas muertes misteriosas en una abadía medieval.", Color(0xFF86334D), 4.4),
-    Libro("17", "Rebelión en la granja", "Rebelión",
-        "Los animales de una granja expulsan al granjero y crean un sistema que acaba corrompiéndose.", Color(0xFF5E4B8B), 4.3)
 )
