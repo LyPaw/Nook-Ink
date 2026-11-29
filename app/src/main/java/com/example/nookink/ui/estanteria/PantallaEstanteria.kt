@@ -98,7 +98,7 @@ fun PantallaEstanteria(
                 TarjetaDeBalda(balda, index + 1, onLibroClick, onAddClick)
             }
         }
-        // Cuerda del prototipo: abre el menú lateral (fuera del temario).
+        // Cuerda del prototipo: abre el menú lateral
         Image(
                 painter = painterResource(id = R.drawable.cuerda),
                 contentDescription = "Abrir menú",

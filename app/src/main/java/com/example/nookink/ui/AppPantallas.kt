@@ -1,78 +1,85 @@
 package com.example.nookink.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.unit.dp
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.nookink.ui.acercade.PantallaAcercaDe
+import com.example.nookink.ui.autenticacion.AuthViewModel
+import com.example.nookink.ui.autenticacion.PantallaLogin
+import com.example.nookink.ui.autenticacion.PantallaRecuperarClave
+import com.example.nookink.ui.autenticacion.PantallaRegistro
 import com.example.nookink.ui.detalle.PantallaDetalle
 import com.example.nookink.ui.dialogos.AddEditLibroDialog
 import com.example.nookink.ui.dialogos.ConfirmDeleteDialog
 import com.example.nookink.ui.estanteria.PantallaEstanteria
 import com.example.nookink.ui.formulario.PantallaFormulario
 import com.example.nookink.ui.navegacion.Rutas
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.font.FontWeight
-import com.example.nookink.ui.acercade.PantallaAcercaDe
+
+import com.example.nookink.ui.navegacion.irASeccion
 import kotlinx.coroutines.launch
 
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
+fun AppPantallas(
+    viewModel: LibrosViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()
+) {
+    val uiState = viewModel.uiState
+    val authUiState = authViewModel.uiState
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val navController = rememberNavController()
-    val snackbarHostState = remember { SnackbarHostState() }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
-    var menuAbierto by remember { mutableStateOf(false) }
 
-    val uiState = viewModel.uiState
-    val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
-    val esDetalle = rutaActual == Rutas.DETALLE
+    // Pantalla actual
+    val entrada by navController.currentBackStackEntryAsState()
+    val destino = entrada?.destination
+    val enAreaPrincipal = destino?.hierarchy?.any { it.route == Rutas.PRINCIPAL } == true
+    val esDetalle = destino?.route == Rutas.DETALLE
 
+    // Título según la ruta, esto lo he dejado hecho pero por ahora voy a poner siempre el nombre de la APP
+    val titulo = when (destino?.route) {
+        Rutas.ESTANTERIA -> "Estantería"
+        Rutas.FORMULARIO -> "Nuevo libro"
+        Rutas.ACERCA_DE -> "Acerca de"
+        Rutas.DETALLE -> uiState.libroList.find { it.id == entrada?.arguments?.getString("libroId") }?.titulo
+            ?: "Detalle"
+        else -> "Nook & Ink"
+    }
 
+    // La sesión se decide una sola vez al arrancar
+    val destinoInicial = remember {
+        if (authViewModel.uiState.usuario != null) Rutas.PRINCIPAL else Rutas.AUTH
+    }
+
+    // Mensajes del Snackbar
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { mensaje ->
             snackbarHostState.showSnackbar(mensaje)
@@ -80,191 +87,220 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
         }
     }
 
+    // Navegación al entrar y al salir
+    LaunchedEffect(authUiState.sesionIniciada) {
+        if (authUiState.sesionIniciada) {
+            navController.navigate(Rutas.PRINCIPAL) {
+                popUpTo(Rutas.AUTH) { inclusive = true }
+            }
+            authViewModel.onNavegado()
+        }
+    }
+    LaunchedEffect(authUiState.sesionCerrada) {
+        if (authUiState.sesionCerrada) {
+            navController.navigate(Rutas.AUTH) {
+                popUpTo(Rutas.PRINCIPAL) { inclusive = true }
+            }
+            authViewModel.onNavegado()
+        }
+    }
+
+    // Menú lateral
     ModalNavigationDrawer(
         drawerState = drawerState,
+        gesturesEnabled = enAreaPrincipal,
         drawerContent = {
-            ModalDrawerSheet {
-                Text(
-                    text = "Nook & Ink",
-                    modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                NavigationDrawerItem(
-                    label = { Text("Estantería") },
-                    selected = rutaActual == Rutas.ESTANTERIA,
-                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        navController.popBackStack(Rutas.ESTANTERIA, inclusive = false)
-                    }
-                )
-                NavigationDrawerItem(
-                    label = { Text("Nuevo libro") },
-                    selected = rutaActual == Rutas.FORMULARIO,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        irAlFormulario(navController)
-                    }
-                )
-                NavigationDrawerItem(
-                    label = { Text("Acerca de") },
-                    selected = rutaActual == Rutas.ACERCA_DE,
-                    icon = { Icon(Icons.Default.Menu, contentDescription = null) },
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                        irAAcercaDe(navController)
-                    }
-                )
-            }
-        }
-    ){
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = rutaActual == Rutas.ESTANTERIA || esDetalle,
-                    onClick = { navController.popBackStack(Rutas.ESTANTERIA, inclusive = false) },
-                    icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                    label = { Text("Estantería") }
-                )
-                NavigationBarItem(
-                    selected = rutaActual == Rutas.FORMULARIO,
-                    onClick = { irAlFormulario(navController) },
-                    icon = { Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null) },
-                    label = { Text("Libro") }
-                )
-            }
-        } ,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Nook & Ink",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                navigationIcon = {
-                    if (esDetalle) {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Volver"
-                            )
-                        }
+            ContenidoMenuLateral(
+                usuario = authUiState.usuario,
+                esInvitado = authUiState.esInvitado,
+                destino = destino,
+                onSeccionClick = { seccion ->
+                    scope.launch { drawerState.close() }
+                    if (seccion.ruta == Rutas.FORMULARIO && authUiState.esInvitado) {
+                        sesion(navController, authViewModel)
+                    } else {
+                        navController.irASeccion(seccion.ruta)
                     }
                 },
-                actions = {
-                    IconButton(onClick = { irAlFormulario(navController) }) {
-                        Icon(Icons.Default.Add, contentDescription = "Nuevo libro")
-                    }
-                    IconButton(onClick = { menuAbierto = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
-                    }
-                    DropdownMenu(
-                        expanded = menuAbierto,
-                        onDismissRequest = { menuAbierto = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Nuevo libro") },
-                            onClick = {
-                                menuAbierto = false
-                                irAlFormulario(navController)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Acerca de") },
-                            onClick = {
-                                menuAbierto = false
-                                irAAcercaDe(navController)
-                            }
-                        )
+
+                onCerrarSesion = {
+                    scope.launch { drawerState.close() }
+                    if (authUiState.esInvitado) {
+                        authViewModel.prepararLogin()
+                    } else {
+                        authViewModel.cerrarSesion()
                     }
                 }
             )
-        },
-    ) { innerPadding ->
 
-        Box(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-        ){
-        NavHost(
-            navController = navController,
-            startDestination = Rutas.ESTANTERIA,
-            modifier = Modifier.fillMaxSize(),
-            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
-            exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
-            popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) },
-            popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) }
-        ) {
-
-            // El estado se lee DENTRO de cada destino, no fuera del NavHost: si el bloque
-            // del NavHost capturara uiState se reconstruiría en cada cambio.
-            composable(Rutas.ESTANTERIA) {
-                PantallaEstanteria(
-                    libros = viewModel.uiState.libroList,
-                    onLibroClick = { libro ->
-                        navController.navigate(Rutas.detalle(libro.id)) { launchSingleTop = true }
-                    },
-                    onAddClick = { viewModel.onAddLibroClicked() },
-                    onAbrirMenu = { scope.launch { drawerState.open() } }
-                )
-            }
-
-            composable(
-                Rutas.DETALLE,
-                arguments = listOf(navArgument("libroId") { type = NavType.StringType })
-            ) { entrada ->
-                val id = entrada.arguments?.getString("libroId")
-                val libro = viewModel.uiState.libroList.find { it.id == id }
-
-                // Tras eliminar, libro es null mientras dura la animación de salida.
-                if (libro != null) {
-                    PantallaDetalle(
-                        libro = libro,
-                        onVolver = { volver(navController) },
-                        onEditar = { viewModel.onEditLibroClicked(libro) },
-                        onBorrar = { viewModel.onDeleteLibroClicked(libro) }
+        }
+    ) {
+        Scaffold(
+            topBar = {
+                if (enAreaPrincipal) {
+                    BarraSuperior(
+                        titulo = "Nook & Ink",
+                        esNivelSuperior = !esDetalle,
+                        esInvitado = authUiState.esInvitado,
+                        onVolver = { navController.navigateUp() },
+                        onAcercaDe = { navController.irASeccion(Rutas.ACERCA_DE) },
+                        onNuevoLibro = {
+                            if (authUiState.esInvitado) {
+                                sesion(navController, authViewModel)
+                            } else {
+                                viewModel.onAddLibroClicked()
+                            }
+                        },
+                        onCerrarSesion = {
+                            if (authUiState.esInvitado) {
+                                authViewModel.prepararLogin()
+                            } else {
+                                authViewModel.cerrarSesion()
+                            }
+                        }
                     )
+
+                }
+            },
+            bottomBar = {
+                if (enAreaPrincipal) {
+                    BarraInferior(
+                        destino = destino,
+                        onSeccionClick = { seccion ->
+                            if (seccion.ruta == Rutas.FORMULARIO && authUiState.esInvitado) {
+                                sesion(navController, authViewModel)
+                            } else {
+                                navController.irASeccion(seccion.ruta)
+                            }
+                        }
+                    )
+
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = destinoInicial,
+                modifier = Modifier.padding(innerPadding),
+                enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
+                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(300)) },
+                popEnterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) },
+                popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(300)) }
+            ) {
+                // GRAFO DE ACCESO
+                navigation(route = Rutas.AUTH, startDestination = Rutas.LOGIN) {
+                    composable(Rutas.LOGIN) {
+                        PantallaLogin(
+                            cargando = authUiState.cargando,
+                            error = authUiState.error,
+                            onEntrar = { email, clave -> authViewModel.iniciarSesion(email, clave) },
+                            onEntrarComoInvitado = { authViewModel.entrarComoInvitado() },
+                            onIrARegistro = { navController.navigate(Rutas.REGISTRO) },
+                            onIrARecuperar = { navController.navigate(Rutas.RECUPERAR_CLAVE) }
+                        )
+                    }
+                    composable(Rutas.REGISTRO) {
+                        PantallaRegistro(
+                            cargando = authUiState.cargando,
+                            error = authUiState.error,
+                            onRegistrar = { nombre, email, clave -> authViewModel.registrar(nombre, email, clave) },
+                            onVolver = { navController.popBackStack() }
+                        )
+                    }
+                    composable(Rutas.RECUPERAR_CLAVE) {
+                        PantallaRecuperarClave(
+                            cargando = authUiState.cargando,
+                            mensaje = authUiState.mensaje,
+                            error = authUiState.error,
+                            onEnviar = { email -> authViewModel.recuperarClave(email) },
+                            onVolver = { navController.popBackStack() }
+                        )
+                    }
+                }
+
+                // GRAFO PRINCIPAL
+                navigation(route = Rutas.PRINCIPAL, startDestination = Rutas.ESTANTERIA) {
+                    composable(Rutas.ESTANTERIA) {
+                        PantallaEstanteria(
+                            libros = uiState.libroList,
+                            onLibroClick = { libro ->
+                                navController.navigate(Rutas.detalle(libro.id)) { launchSingleTop = true }
+                            },
+                            onAddClick = {
+                                if (authUiState.esInvitado) {
+                                    sesion(navController, authViewModel)
+                                } else {
+                                    viewModel.onAddLibroClicked()
+                                }
+                            },
+                            onAbrirMenu = { scope.launch { drawerState.open() } }
+                        )
+                    }
+                    composable(
+                        Rutas.DETALLE,
+                        arguments = listOf(navArgument("libroId") { type = NavType.StringType })
+                    ) { entrada ->
+                        val id = entrada.arguments?.getString("libroId")
+                        val libro = uiState.libroList.find { it.id == id }
+                        if (libro != null) {
+                            PantallaDetalle(
+                                libro = libro,
+                                onVolver = { navController.popBackStack() },
+                                onEditar = {
+                                    if (authUiState.esInvitado) {
+                                        sesion(navController, authViewModel)
+                                    } else {
+                                        viewModel.onEditLibroClicked(libro)
+                                    }
+                                },
+                                onBorrar = {
+                                    if (authUiState.esInvitado) {
+                                        sesion(navController, authViewModel)
+                                    } else {
+                                        viewModel.onDeleteLibroClicked(libro)
+                                    }
+                                }
+                            )
+                        } else {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("El libro no existe")
+                            }
+                        }
+                    }
+                    composable(Rutas.FORMULARIO) {
+                        PantallaFormulario(
+                            onCancelar = { navController.popBackStack() },
+                            onGuardar = { titulo, lomo, descripcion, color, valoracion, imagen ->
+                                viewModel.onInsertLibro(titulo, lomo, descripcion, color, valoracion, imagen)
+                                navController.popBackStack()
+                            }
+                        )
+                    }
+                    composable(Rutas.ACERCA_DE) {
+                        PantallaAcercaDe(onVolver = { navController.popBackStack() })
+                    }
                 }
             }
 
-            // Pestaña del libro: pantalla con el formulario de alta.
-            composable(Rutas.FORMULARIO) {
-                PantallaFormulario(
-                    onCancelar = { volver(navController) },
-                    onGuardar = { titulo, lomo, descripcion, color, valoracion, imagen ->
-                        viewModel.onInsertLibro(titulo, lomo, descripcion, color, valoracion, imagen)
-                        volver(navController)
-                    }
-                )
-            }
-
-            composable(Rutas.ACERCA_DE) {
-                PantallaAcercaDe(onVolver = { volver(navController) })
+            // Atrás cierra el menú lateral si está abierto
+            BackHandler(enabled = drawerState.isOpen) {
+                scope.launch { drawerState.close() }
             }
         }
-        }
-    }
     }
 
-    // Confirmación de borrado, encima de la pantalla actual.
+    // Diálogos
     uiState.libroToDelete?.let { libro ->
         ConfirmDeleteDialog(
             libro = libro,
             onDismiss = { viewModel.onDismissDeleteDialog() },
             onConfirm = {
                 viewModel.onConfirmDeleteLibro()
-                volver(navController)        // vuelve a la estantería ya actualizada
+                navController.popBackStack()
             }
         )
     }
-
     if (uiState.isAddDialogOpen) {
         AddEditLibroDialog(
             onDismiss = { viewModel.onDismissAddDialog() },
@@ -273,7 +309,6 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
             }
         )
     }
-
     uiState.libroToEdit?.let { libro ->
         AddEditLibroDialog(
             libroToEdit = libro,
@@ -285,26 +320,15 @@ fun AppPantallas(viewModel: LibrosViewModel = viewModel()) {
     }
 }
 
-
-
-// Se vuelve con popBackStack, no con navigate(ESTANTERIA), que apilaría otra estantería.
-// El if evita que, con dos toques rápidos, el segundo pop saque también la estantería.
-private fun volver(navController: NavController) {
-    if (navController.previousBackStackEntry != null) navController.popBackStack()
-}
-
-// Abre la pestaña del libro (alta). Sale de cualquier pantalla y deja la estantería debajo.
-private fun irAlFormulario(navController: NavController) {
-    navController.navigate(Rutas.FORMULARIO) {
-        popUpTo(Rutas.ESTANTERIA)
-        launchSingleTop = true
-    }
-}
-
-// Abre "Acerca de" con el mismo patrón: sin apilar pantallas (UD4.3.7).
-private fun irAAcercaDe(navController: NavController) {
-    navController.navigate(Rutas.ACERCA_DE) {
-        popUpTo(Rutas.ESTANTERIA)
-        launchSingleTop = true
+private fun sesion(
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
+    if (authViewModel.uiState.esInvitado) {
+        authViewModel.prepararLogin()
+        navController.navigate(Rutas.AUTH) {
+            popUpTo(Rutas.PRINCIPAL) { inclusive = true }
+        }
+        authViewModel.onNavegado()
     }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "879673699313",
+    "project_id": "nook-ink",
+    "storage_bucket": "nook-ink.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879673699313:android:a01b5ace58140f9765f250",
+        "android_client_info": {
+          "package_name": "com.example.nookink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBznZg6H0ywsnfBAq2Hy0m_ks4YBVYgmHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
