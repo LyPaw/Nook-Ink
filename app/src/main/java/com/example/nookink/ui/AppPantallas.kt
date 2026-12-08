@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -43,7 +44,6 @@ import com.example.nookink.ui.dialogos.DialogoDecoracion
 import com.example.nookink.ui.estanteria.PantallaEstanteria
 import com.example.nookink.ui.formulario.PantallaFormulario
 import com.example.nookink.ui.navegacion.Rutas
-
 import com.example.nookink.ui.navegacion.irASeccion
 import kotlinx.coroutines.launch
 
@@ -197,10 +197,13 @@ fun AppPantallas(
                 // GRAFO DE ACCESO
                 navigation(route = Rutas.AUTH, startDestination = Rutas.LOGIN) {
                     composable(Rutas.LOGIN) {
+                        val context = LocalContext.current
+
                         PantallaLogin(
                             cargando = authUiState.cargando,
                             error = authUiState.error,
                             onEntrar = { email, clave -> authViewModel.iniciarSesion(email, clave) },
+                            onEntrarConGoogle = { authViewModel.entrarConGoogle(context) },
                             onEntrarComoInvitado = { authViewModel.entrarComoInvitado() },
                             onIrARegistro = {
                                 authViewModel.onMensajeMostrado()
@@ -210,7 +213,6 @@ fun AppPantallas(
                                 authViewModel.onMensajeMostrado()
                                 navController.navigate(Rutas.RECUPERAR_CLAVE)
                             }
-
                         )
                     }
                     composable(Rutas.REGISTRO) {
@@ -338,7 +340,6 @@ fun AppPantallas(
 
     if (uiState.isDecoracionDialogOpen && baldaEnEdicion != null) {
         DialogoDecoracion(
-            seleccionada = uiState.decoraciones[baldaEnEdicion],
             onSeleccionar = { viewModel.onDecoracionCambiada(baldaEnEdicion, it) },
             onDismiss = { viewModel.onDismissDecoracionDialog() }
         )

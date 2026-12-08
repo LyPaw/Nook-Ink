@@ -1,7 +1,9 @@
 package com.example.nookink.ui.autenticacion
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,7 +26,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.graphics.Color
 import com.example.nookink.ui.theme.AppBibliotecaTheme
 
 @Composable
@@ -32,10 +36,12 @@ fun PantallaLogin(
     cargando: Boolean = false,
     error: String? = null,
     onEntrar: (String, String) -> Unit,
+    onEntrarConGoogle: () -> Unit,
     onEntrarComoInvitado: () -> Unit,
     onIrARegistro: () -> Unit,
     onIrARecuperar: () -> Unit
 ) {
+
     var email by rememberSaveable { mutableStateOf("") }
     var clave by rememberSaveable { mutableStateOf("") }
     var mostrarErrores by rememberSaveable { mutableStateOf(false) }
@@ -103,9 +109,33 @@ fun PantallaLogin(
                 }
             }
 
+            OutlinedButton(
+                onClick = onEntrarConGoogle,
+                enabled = !cargando,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, Color(0xFFDADCE0)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color.White,
+                    contentColor = Color(0xFF3C4043),
+                    disabledContainerColor = Color(0xFFF1F3F4),
+                    disabledContentColor = Color(0xFF9AA0A6)
+                )
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text("Continuar con Google")
+                }
+            }
+
             TextButton(onClick = onIrARecuperar) {
                 Text("¿Has olvidado la contraseña?")
             }
+
             TextButton(onClick = onIrARegistro) {
                 Text("Crear una cuenta")
             }
@@ -157,6 +187,7 @@ private fun PantallaLoginPreview() {
     AppBibliotecaTheme {
         PantallaLogin(
             onEntrar = { _, _ -> },
+            onEntrarConGoogle = {},
             onIrARegistro = {},
             onEntrarComoInvitado = {},
             onIrARecuperar = {}

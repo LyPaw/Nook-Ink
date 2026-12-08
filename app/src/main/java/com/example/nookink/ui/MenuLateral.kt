@@ -176,5 +176,4 @@ fun ContenidoMenuLateral(
             Text("Usar color del tema")
         }
     }
-        Spacer(Modifier.height(12.dp))
 }

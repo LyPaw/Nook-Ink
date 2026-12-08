@@ -37,7 +37,6 @@ private val opcionesDecoracion = listOf<Int?>(
 
 @Composable
 fun DialogoDecoracion(
-    seleccionada: Int?,
     onSeleccionar: (Int?) -> Unit,
     onDismiss: () -> Unit
 ) {

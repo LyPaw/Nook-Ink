@@ -1,5 +1,6 @@
 package com.example.nookink.ui.autenticacion
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -36,6 +37,50 @@ class AuthViewModel : ViewModel() {
                 uiState = uiState.copy(cargando = false, error = mensajeError(e))
             }
         }
+    }
+
+    fun entrarConGoogle(context: Context) {
+        viewModelScope.launch {
+            uiState = uiState.copy(cargando = true, error = null)
+            try {
+                val token = AuthRepository.obtenerIdTokenGoogle(context)
+                AuthRepository.iniciarConGoogle(token)
+                uiState = uiState.copy(
+                    cargando = false,
+                    usuario = AuthRepository.usuarioActual(),
+                    sesionIniciada = true
+                )
+            } catch (e: Exception) {
+                uiState = uiState.copy(
+                    cargando = false,
+                    error = when {
+                        e.message?.contains("cancel", ignoreCase = true) == true ->
+                            "Acceso con Google cancelado."
+                        else -> "No se pudo completar el acceso con Google."
+                    }
+                )
+            }
+        }
+    }
+
+    fun iniciarConGoogle(idToken: String) {
+        viewModelScope.launch {
+            uiState = uiState.copy(cargando = true, error = null)
+            try {
+                AuthRepository.iniciarConGoogle(idToken)
+                uiState = uiState.copy(
+                    cargando = false,
+                    usuario = AuthRepository.usuarioActual(),
+                    sesionIniciada = true
+                )
+            } catch (e: Exception) {
+                uiState = uiState.copy(cargando = false, error = mensajeError(e))
+            }
+        }
+    }
+
+    fun mostrarError(mensaje: String) {
+        uiState = uiState.copy(cargando = false, error = mensaje)
     }
 
     fun entrarComoInvitado() {

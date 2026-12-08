@@ -50,6 +50,11 @@ dependencies {
     // Necesario para usar await() con las tareas de Firebase desde corrutinas
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.1")
 
+    // Acceso con Google mediante Credential Manager (API actual)
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
 
     implementation(libs.coil.compose)
     implementation(libs.androidx.navigation.compose)
