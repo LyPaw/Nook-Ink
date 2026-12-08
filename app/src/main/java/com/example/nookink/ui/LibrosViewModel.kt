@@ -79,6 +79,9 @@ class LibrosViewModel : ViewModel() {
         )
     }
 
-    // Mensaje
     fun onUserMessageShown() { uiState = uiState.copy(userMessage = null) }
+
+    fun onColorFondoCambiado(color: Color?) {
+        uiState = uiState.copy(colorFondo = color)
+    }
 }

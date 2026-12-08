@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -64,7 +66,8 @@ fun AppPantallas(
     val enAreaPrincipal = destino?.hierarchy?.any { it.route == Rutas.PRINCIPAL } == true
     val esDetalle = destino?.route == Rutas.DETALLE
 
-    // Título según la ruta, esto lo he dejado hecho pero por ahora voy a poner siempre el nombre de la APP
+    val colorFondoEstanteria = uiState.colorFondo ?: MaterialTheme.colorScheme.background
+
     val titulo = when (destino?.route) {
         Rutas.ESTANTERIA -> "Estantería"
         Rutas.FORMULARIO -> "Nuevo libro"
@@ -114,6 +117,9 @@ fun AppPantallas(
                 usuario = authUiState.usuario,
                 esInvitado = authUiState.esInvitado,
                 destino = destino,
+                colorFondo = uiState.colorFondo,
+                onColorFondoChange = { viewModel.onColorFondoCambiado(it) },
+                onCerrarMenu = { scope.launch { drawerState.close() } },
                 onSeccionClick = { seccion ->
                     scope.launch { drawerState.close() }
                     if (seccion.ruta == Rutas.FORMULARIO && authUiState.esInvitado) {
@@ -139,7 +145,7 @@ fun AppPantallas(
             topBar = {
                 if (enAreaPrincipal) {
                     BarraSuperior(
-                        titulo = "Nook & Ink",
+                        titulo = titulo,
                         esNivelSuperior = !esDetalle,
                         esInvitado = authUiState.esInvitado,
                         onVolver = { navController.navigateUp() },
@@ -231,6 +237,7 @@ fun AppPantallas(
                     composable(Rutas.ESTANTERIA) {
                         PantallaEstanteria(
                             libros = uiState.libroList,
+                            colorFondo = colorFondoEstanteria,
                             onLibroClick = { libro ->
                                 navController.navigate(Rutas.detalle(libro.id)) { launchSingleTop = true }
                             },

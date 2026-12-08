@@ -72,13 +72,14 @@ fun PantallaEstanteria(
     onLibroClick: (Libro) -> Unit,
     onAddClick: () -> Unit,
     onAbrirMenu: () -> Unit,
+    colorFondo: Color,
     estadoDeLaLista: LazyListState = rememberLazyListState(),
 ) {
 
     val baldas = remember(libros) { crearBaldas(libros) }
 
     // El Scaffold principal de AppPantallas ya aplica el padding de las barras del sistema.
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(colorFondo)) {
         LazyColumn(
             state = estadoDeLaLista,
             modifier = Modifier.fillMaxSize(),
@@ -259,7 +260,8 @@ private fun PantallaEstanteriaPreview() {
             },
             onLibroClick = {},
             onAddClick = {},
-            onAbrirMenu = {}
+            onAbrirMenu = {},
+            colorFondo = Color(0xFFF5EFE6)
         )
     }
 }
