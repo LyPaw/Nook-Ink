@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,9 +74,10 @@ fun PantallaEstanteria(
     onAddClick: () -> Unit,
     onAbrirMenu: () -> Unit,
     colorFondo: Color,
+    decoraciones: Map<Int, Int?>,
+    onDecoracionClick: (Int) -> Unit,
     estadoDeLaLista: LazyListState = rememberLazyListState(),
 ) {
-
     val baldas = remember(libros) { crearBaldas(libros) }
 
     // El Scaffold principal de AppPantallas ya aplica el padding de las barras del sistema.
@@ -96,7 +98,14 @@ fun PantallaEstanteria(
             }
 
             itemsIndexed(baldas, key = { _, balda -> balda.id }) { index, balda ->
-                TarjetaDeBalda(balda, index + 1, onLibroClick, onAddClick)
+                TarjetaDeBalda(
+                    balda = balda,
+                    numeroBalda = index + 1,
+                    onLibroClick = onLibroClick,
+                    onAddClick = onAddClick,
+                    decoraciones = decoraciones,
+                    onDecoracionClick = { onDecoracionClick(balda.id) }
+                )
             }
         }
         // Cuerda del prototipo: abre el menú lateral
@@ -116,14 +125,24 @@ fun PantallaEstanteria(
 
 // Tarjeta de Material con una balda: la fila de libros y la tabla de madera.
 @Composable
-private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro) -> Unit, onAddClick: () -> Unit) {
-    // Solo las baldas de 3 libros llevan decoración (la de 5 es la de la cuerda).
+private fun TarjetaDeBalda(
+    balda: Balda,
+    numeroBalda: Int,
+    onLibroClick: (Libro) -> Unit,
+    onAddClick: () -> Unit,
+    decoraciones: Map<Int, Int?>,
+    onDecoracionClick: (Int) -> Unit
+) {
+    // Si no hay entrada para esta balda, usa el gato por defecto.
+    // Si el usuario eligió "sin decoración", el mapa sí contiene la clave con valor null.
+    val imagenDecoracion = if (decoraciones.containsKey(balda.id)) {
+        decoraciones[balda.id]
+    } else {
+        R.drawable.gato
+    }
+
     val hayDecoracion = balda.capacidad == 3
-
-    // Balda 2 y 6: izquierda. Balda 4 y 8: derecha.
     val decoracionALaIzquierda = (numeroBalda / 2) % 2 == 1
-
-    // sitios sin libro (el libro "+" también ocupa un sitio)
     val huecos = balda.capacidad - balda.libros.size - if (balda.conBotonAnadir) 1 else 0
 
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
@@ -146,7 +165,11 @@ private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro)
             ) {
 
                 if (hayDecoracion && decoracionALaIzquierda) {
-                    Decoracion(Modifier.weight(3f))
+                    Decoracion(
+                        modifier = Modifier.weight(3f),
+                        imagen = imagenDecoracion,
+                        onClick = { onDecoracionClick(balda.id) }
+                    )
                 }
 
                 // La cuerda ocupa el primer sitio de la primera balda.
@@ -167,7 +190,11 @@ private fun TarjetaDeBalda(balda: Balda, numeroBalda: Int, onLibroClick: (Libro)
                 if (huecos > 0) Spacer(Modifier.weight(huecos.toFloat()))
 
                 if (hayDecoracion && !decoracionALaIzquierda) {
-                    Decoracion(Modifier.weight(3f))
+                    Decoracion(
+                        modifier = Modifier.weight(3f),
+                        imagen = imagenDecoracion,
+                        onClick = { onDecoracionClick(balda.id) }
+                    )
                 }
             }
 
@@ -231,17 +258,30 @@ private fun LomoAnadir(modifier: Modifier, onClick: () -> Unit) {
 // Imagen decorativa de la balda (la fila ya la apoya abajo).
 // ContentScale.Fit muestra la imagen entera sin recortarla al girar el móvil.
 @Composable
-private fun Decoracion(modifier: Modifier) {
-
-    Image(
-        painter = painterResource(id = R.drawable.gato),
-        contentDescription = null, //Como es una imagen decorativa, mejor que no se anuncie
-        modifier = modifier.height(100.dp),
-        contentScale = ContentScale.Fit
-    )
+private fun Decoracion(
+    modifier: Modifier,
+    imagen: Int?,
+    onClick: () -> Unit
+) {
+    if (imagen == null) {
+        // La X del prototipo: se reserva el hueco, pero sin imagen.
+        Spacer(
+            modifier = modifier
+                .height(130.dp)
+                .clickable(onClick = onClick)
+        )
+    } else {
+        Image(
+            painter = painterResource(id = imagen),
+            contentDescription = null,
+            modifier = modifier
+                .height(130.dp)
+                .offset(y = 12.dp)
+                .clickable(onClick = onClick),
+            contentScale = ContentScale.Fit
+        )
+    }
 }
-
-
 
 @Preview(showBackground = true)
 @Composable
@@ -261,7 +301,10 @@ private fun PantallaEstanteriaPreview() {
             onLibroClick = {},
             onAddClick = {},
             onAbrirMenu = {},
-            colorFondo = Color(0xFFF5EFE6)
+            colorFondo = Color(0xFFF5EFE6),
+            decoraciones = mapOf(1 to R.drawable.gato, 3 to R.drawable.planta),
+            onDecoracionClick = {}
+
         )
     }
 }

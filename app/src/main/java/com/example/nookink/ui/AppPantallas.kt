@@ -21,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -40,6 +39,7 @@ import com.example.nookink.ui.autenticacion.PantallaRegistro
 import com.example.nookink.ui.detalle.PantallaDetalle
 import com.example.nookink.ui.dialogos.AddEditLibroDialog
 import com.example.nookink.ui.dialogos.ConfirmDeleteDialog
+import com.example.nookink.ui.dialogos.DialogoDecoracion
 import com.example.nookink.ui.estanteria.PantallaEstanteria
 import com.example.nookink.ui.formulario.PantallaFormulario
 import com.example.nookink.ui.navegacion.Rutas
@@ -238,6 +238,7 @@ fun AppPantallas(
                         PantallaEstanteria(
                             libros = uiState.libroList,
                             colorFondo = colorFondoEstanteria,
+                            decoraciones = uiState.decoraciones,
                             onLibroClick = { libro ->
                                 navController.navigate(Rutas.detalle(libro.id)) { launchSingleTop = true }
                             },
@@ -248,7 +249,8 @@ fun AppPantallas(
                                     viewModel.onAddLibroClicked()
                                 }
                             },
-                            onAbrirMenu = { scope.launch { drawerState.open() } }
+                            onAbrirMenu = { scope.launch { drawerState.open() } },
+                            onDecoracionClick = { baldaId -> viewModel.onDecoracionClicked(baldaId) }
                         )
                     }
                     composable(
@@ -332,6 +334,16 @@ fun AppPantallas(
             }
         )
     }
+    val baldaEnEdicion = uiState.decoracionEnEdicion
+
+    if (uiState.isDecoracionDialogOpen && baldaEnEdicion != null) {
+        DialogoDecoracion(
+            seleccionada = uiState.decoraciones[baldaEnEdicion],
+            onSeleccionar = { viewModel.onDecoracionCambiada(baldaEnEdicion, it) },
+            onDismiss = { viewModel.onDismissDecoracionDialog() }
+        )
+    }
+
 }
 
 private fun sesion(

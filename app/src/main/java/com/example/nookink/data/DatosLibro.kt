@@ -40,5 +40,8 @@ val librosIniciales = listOf(
     Libro("16", "El nombre de la rosa", "La rosa",
         "Un monje franciscano investiga unas muertes misteriosas en una abadía medieval.", Color(0xFF86334D), 4.4),
 ).mapIndexed { indice, libro ->
-    libro.copy(altoEnDp = 90 + (indice * 13) % 40)
+    libro.copy(altoEnDp = alturaLomo(indice))
 }
+
+// Regla compartida para calcular la altura del lomo según su posición.
+fun alturaLomo(indice: Int): Int = 90 + (indice * 13) % 40

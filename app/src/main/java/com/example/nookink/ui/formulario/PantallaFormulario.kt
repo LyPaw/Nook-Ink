@@ -58,8 +58,6 @@ fun PantallaFormulario(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Nuevo libro", fontSize = 28.sp, fontWeight = FontWeight.Bold)
-
             FormField(titulo, { titulo = it }, "Título *", if (showErrors) errores.titulo else null)
             FormField(tituloLomo, { tituloLomo = it }, "Texto del lomo *", if (showErrors) errores.tituloLomo else null)
             FormField(descripcion, { descripcion = it }, "Descripción *", if (showErrors) errores.descripcion else null)

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import com.example.nookink.data.LibroRepository
+import com.example.nookink.data.alturaLomo
 import com.example.nookink.model.Libro
 import java.util.UUID
 
@@ -27,14 +28,18 @@ class LibrosViewModel : ViewModel() {
         titulo: String, tituloLomo: String, descripcion: String,
         colorLomo: Color, valoracion: Double, imagen: String
     ) {
+        val indiceNuevo = LibroRepository.getLibros().size
+
         LibroRepository.addLibro(
             Libro(
                 id = UUID.randomUUID().toString(),
                 titulo = titulo, tituloLomo = tituloLomo, descripcion = descripcion,
                 colorLomo = colorLomo, valoracion = valoracion,
-                tieneImagen = imagen.isNotBlank(), imagen = imagen
+                tieneImagen = imagen.isNotBlank(), imagen = imagen,
+                altoEnDp = alturaLomo(indiceNuevo)
             )
         )
+
         uiState = uiState.copy(
             libroList = LibroRepository.getLibros(),
             isAddDialogOpen = false,
@@ -84,4 +89,27 @@ class LibrosViewModel : ViewModel() {
     fun onColorFondoCambiado(color: Color?) {
         uiState = uiState.copy(colorFondo = color)
     }
+
+    fun onDecoracionClicked(baldaId: Int) {
+        uiState = uiState.copy(
+            decoracionEnEdicion = baldaId,
+            isDecoracionDialogOpen = true
+        )
+    }
+
+    fun onDismissDecoracionDialog() {
+        uiState = uiState.copy(
+            isDecoracionDialogOpen = false,
+            decoracionEnEdicion = null
+        )
+    }
+
+    fun onDecoracionCambiada(baldaId: Int, resId: Int?) {
+        uiState = uiState.copy(
+            decoraciones = uiState.decoraciones + (baldaId to resId),
+            isDecoracionDialogOpen = false,
+            decoracionEnEdicion = null
+        )
+    }
+
 }
