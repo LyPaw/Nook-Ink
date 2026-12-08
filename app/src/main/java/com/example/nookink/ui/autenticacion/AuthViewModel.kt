@@ -63,26 +63,6 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    fun iniciarConGoogle(idToken: String) {
-        viewModelScope.launch {
-            uiState = uiState.copy(cargando = true, error = null)
-            try {
-                AuthRepository.iniciarConGoogle(idToken)
-                uiState = uiState.copy(
-                    cargando = false,
-                    usuario = AuthRepository.usuarioActual(),
-                    sesionIniciada = true
-                )
-            } catch (e: Exception) {
-                uiState = uiState.copy(cargando = false, error = mensajeError(e))
-            }
-        }
-    }
-
-    fun mostrarError(mensaje: String) {
-        uiState = uiState.copy(cargando = false, error = mensaje)
-    }
-
     fun entrarComoInvitado() {
         uiState = uiState.copy(
             usuario = UsuarioAuth(nombre = "Invitado", email = ""),
