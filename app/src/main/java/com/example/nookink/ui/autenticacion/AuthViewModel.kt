@@ -111,6 +111,11 @@ class AuthViewModel : ViewModel() {
         is FirebaseAuthInvalidCredentialsException -> "Correo o contraseña incorrectos."
         is FirebaseAuthUserCollisionException -> "Ya existe una cuenta con ese correo."
         is FirebaseAuthWeakPasswordException -> "La contraseña es demasiado débil."
-        else -> error.localizedMessage ?: "Se ha producido un error. Inténtalo de nuevo."
+        else -> when {
+            error.localizedMessage?.contains("Permission denied", ignoreCase = true) == true ->
+                "No se ha podido conectar con Firebase. Comprueba la configuración del proyecto."
+            else -> "No se ha podido completar la operación. Inténtalo de nuevo."
+        }
     }
+
 }

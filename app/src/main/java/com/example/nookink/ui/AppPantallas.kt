@@ -196,8 +196,15 @@ fun AppPantallas(
                             error = authUiState.error,
                             onEntrar = { email, clave -> authViewModel.iniciarSesion(email, clave) },
                             onEntrarComoInvitado = { authViewModel.entrarComoInvitado() },
-                            onIrARegistro = { navController.navigate(Rutas.REGISTRO) },
-                            onIrARecuperar = { navController.navigate(Rutas.RECUPERAR_CLAVE) }
+                            onIrARegistro = {
+                                authViewModel.onMensajeMostrado()
+                                navController.navigate(Rutas.REGISTRO)
+                            },
+                            onIrARecuperar = {
+                                authViewModel.onMensajeMostrado()
+                                navController.navigate(Rutas.RECUPERAR_CLAVE)
+                            }
+
                         )
                     }
                     composable(Rutas.REGISTRO) {

@@ -39,4 +39,6 @@ val librosIniciales = listOf(
         "Un joven científico da vida a una criatura y debe afrontar las consecuencias de su obra.", Color(0xFF35553B), 4.1),
     Libro("16", "El nombre de la rosa", "La rosa",
         "Un monje franciscano investiga unas muertes misteriosas en una abadía medieval.", Color(0xFF86334D), 4.4),
-)
+).mapIndexed { indice, libro ->
+    libro.copy(altoEnDp = 90 + (indice * 13) % 40)
+}

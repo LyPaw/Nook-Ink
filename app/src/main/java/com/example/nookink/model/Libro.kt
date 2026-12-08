@@ -1,7 +1,6 @@
 package com.example.nookink.model
 
 import androidx.compose.ui.graphics.Color
-import kotlin.random.Random
 
 data class Libro(
     val id: String,
@@ -13,5 +12,5 @@ data class Libro(
     val tieneImagen: Boolean = false,
     val imagen: String = "",
     val mostradoEnEstanteria: Boolean = true,
-    val altoEnDp: Int = Random.nextInt(85, 131)  // Altura del lomo en dp.
+    val altoEnDp: Int = 110
 )
