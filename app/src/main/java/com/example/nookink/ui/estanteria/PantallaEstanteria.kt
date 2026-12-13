@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +25,10 @@ import androidx.compose.ui.unit.sp
 import com.example.nookink.model.Libro
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
+import coil.compose.AsyncImage
 import com.example.nookink.R
+import com.example.nookink.data.DecoracionRepository
+import com.example.nookink.model.Decoracion
 import com.example.nookink.ui.theme.AppBibliotecaTheme
 
 
@@ -74,7 +76,7 @@ fun PantallaEstanteria(
     onAddClick: () -> Unit,
     onAbrirMenu: () -> Unit,
     colorFondo: Color,
-    decoraciones: Map<Int, Int?>,
+    decoraciones: Map<Int, Decoracion?>,
     onDecoracionClick: (Int) -> Unit,
     estadoDeLaLista: LazyListState = rememberLazyListState(),
 ) {
@@ -130,7 +132,7 @@ private fun TarjetaDeBalda(
     numeroBalda: Int,
     onLibroClick: (Libro) -> Unit,
     onAddClick: () -> Unit,
-    decoraciones: Map<Int, Int?>,
+    decoraciones: Map<Int, Decoracion?>,
     onDecoracionClick: (Int) -> Unit
 ) {
     // Si no hay entrada para esta balda, usa el gato por defecto.
@@ -138,7 +140,7 @@ private fun TarjetaDeBalda(
     val imagenDecoracion = if (decoraciones.containsKey(balda.id)) {
         decoraciones[balda.id]
     } else {
-        R.drawable.gato
+        DecoracionRepository.getGato()
     }
 
     val hayDecoracion = balda.capacidad == 3
@@ -165,7 +167,7 @@ private fun TarjetaDeBalda(
             ) {
 
                 if (hayDecoracion && decoracionALaIzquierda) {
-                    Decoracion(
+                    DecoracionEnBalda(
                         modifier = Modifier.weight(3f),
                         imagen = imagenDecoracion,
                         onClick = { onDecoracionClick(balda.id) }
@@ -190,7 +192,7 @@ private fun TarjetaDeBalda(
                 if (huecos > 0) Spacer(Modifier.weight(huecos.toFloat()))
 
                 if (hayDecoracion && !decoracionALaIzquierda) {
-                    Decoracion(
+                    DecoracionEnBalda(
                         modifier = Modifier.weight(3f),
                         imagen = imagenDecoracion,
                         onClick = { onDecoracionClick(balda.id) }
@@ -258,27 +260,45 @@ private fun LomoAnadir(modifier: Modifier, onClick: () -> Unit) {
 // Imagen decorativa de la balda (la fila ya la apoya abajo).
 // ContentScale.Fit muestra la imagen entera sin recortarla al girar el móvil.
 @Composable
-private fun Decoracion(
+private fun DecoracionEnBalda(
     modifier: Modifier,
-    imagen: Int?,
+    imagen: Decoracion?,
     onClick: () -> Unit
 ) {
-    if (imagen == null) {
-        // La X del prototipo: se reserva el hueco, pero sin imagen.
+    if (imagen?.url != null || imagen?.resId != null) {
+        Box(
+            modifier = modifier.height(130.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            if (imagen.url != null) {
+                AsyncImage(
+                    model = imagen.url,
+                    contentDescription = null,
+                    alignment = Alignment.BottomCenter,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clickable(onClick = onClick)
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = imagen.resId!!),
+                    contentDescription = null,
+                    alignment = Alignment.BottomCenter,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(120.dp)
+                        .clickable(onClick = onClick)
+                )
+            }
+        }
+    } else {
         Spacer(
             modifier = modifier
                 .height(130.dp)
                 .clickable(onClick = onClick)
-        )
-    } else {
-        Image(
-            painter = painterResource(id = imagen),
-            contentDescription = null,
-            modifier = modifier
-                .height(130.dp)
-                .offset(y = 12.dp)
-                .clickable(onClick = onClick),
-            contentScale = ContentScale.Fit
         )
     }
 }
@@ -302,7 +322,10 @@ private fun PantallaEstanteriaPreview() {
             onAddClick = {},
             onAbrirMenu = {},
             colorFondo = Color(0xFFF5EFE6),
-            decoraciones = mapOf(1 to R.drawable.gato, 3 to R.drawable.planta),
+            decoraciones = mapOf(
+                1 to Decoracion(id = "gato", nombre = "Gato", resId = R.drawable.gato),
+                3 to Decoracion(id = "planta", nombre = "Planta", resId = R.drawable.planta)
+            ),
             onDecoracionClick = {}
 
         )
