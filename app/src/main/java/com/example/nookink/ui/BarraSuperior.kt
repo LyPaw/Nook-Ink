@@ -28,6 +28,8 @@ fun BarraSuperior(
     titulo: String,
     esNivelSuperior: Boolean,
     esInvitado: Boolean = false,
+    mostrarNuevoLibro: Boolean = true,
+    mostrarMenuOpciones: Boolean = true,
     onVolver: () -> Unit,
     onAcercaDe: () -> Unit,
     onNuevoLibro: () -> Unit,
@@ -53,27 +55,30 @@ fun BarraSuperior(
         },
         actions = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onNuevoLibro) {
-                    Icon(Icons.Default.Add, contentDescription = "Nuevo libro")
-                }
-                Box {
-                    IconButton(onClick = { menuAbierto = true }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
+                if (mostrarNuevoLibro) {
+                    IconButton(onClick = onNuevoLibro) {
+                        Icon(Icons.Default.Add, contentDescription = "Nuevo libro")
                     }
-                    DropdownMenu(
-                        expanded = menuAbierto,
-                        onDismissRequest = { menuAbierto = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("Acerca de") },
-                            leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
-                            onClick = { menuAbierto = false; onAcercaDe() }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(if (esInvitado) "Iniciar sesión" else "Cerrar sesión") },
-                            onClick = { menuAbierto = false; onCerrarSesion() }
-                        )
-
+                }
+                if (mostrarMenuOpciones) {
+                    Box {
+                        IconButton(onClick = { menuAbierto = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Más opciones")
+                        }
+                        DropdownMenu(
+                            expanded = menuAbierto,
+                            onDismissRequest = { menuAbierto = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Acerca de") },
+                                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                                onClick = { menuAbierto = false; onAcercaDe() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (esInvitado) "Iniciar sesión" else "Cerrar sesión") },
+                                onClick = { menuAbierto = false; onCerrarSesion() }
+                            )
+                        }
                     }
                 }
             }

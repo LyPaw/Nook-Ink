@@ -1,6 +1,7 @@
 package com.example.nookink.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 // Color de fondo de toda la pantalla (beige claro).
 val ColorFondoPantalla = Color(0xFFF5EFE6)
@@ -49,3 +50,25 @@ val ColoresFondo = listOf(
     ColorFondoLima,
     ColorFondoIndigo
 )
+
+val NombresColores = mapOf(
+    0xFF8E3B2F.toInt() to "Marrón rojizo",
+    0xFF2F6B5E.toInt() to "Verde oscuro",
+    0xFF3B4A7A.toInt() to "Azul grisáceo",
+    0xFF555555.toInt() to "Gris",
+    0xFF9C6B1F.toInt() to "Mostaza",
+    0xFFC0392B.toInt() to "Rojo",
+    0xFF6B4423.toInt() to "Marrón",
+    0xFF7A3B6B.toInt() to "Morado oscuro",
+    0xFF1F5F3A.toInt() to "Verde bosque",
+    0xFF5B2C83.toInt() to "Morado",
+    0xFFA23B5E.toInt() to "Rosa oscuro",
+    0xFF2E5A7A.toInt() to "Azul acero",
+    0xFF4A3B2A.toInt() to "Marrón oscuro",
+    0xFF7B1E1E.toInt() to "Rojo oscuro",
+    0xFF35553B.toInt() to "Verde oliva",
+    0xFF86334D.toInt() to "Vino"
+)
+
+fun nombreColor(color: Color): String =
+    NombresColores[color.toArgb()] ?: "Personalizado"

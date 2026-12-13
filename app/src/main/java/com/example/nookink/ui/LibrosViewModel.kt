@@ -5,8 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
+import com.example.nookink.data.DecoracionRepository
 import com.example.nookink.data.LibroRepository
 import com.example.nookink.data.alturaLomo
+import com.example.nookink.model.Decoracion
 import com.example.nookink.model.Libro
 import java.util.UUID
 
@@ -16,9 +18,21 @@ class LibrosViewModel : ViewModel() {
         private set
 
     init {
-        uiState = uiState.copy(libroList = LibroRepository.getLibros())
+        uiState = uiState.copy(
+            libroList = LibroRepository.getLibros().filter { it.mostradoEnEstanteria },
+            todosLosLibros = LibroRepository.getLibros(),
+            decoracionesPublicas = DecoracionRepository.getDecoracionesPublicas(),
+            misDecoraciones = DecoracionRepository.getMisDecoraciones(),
+            decoraciones = DecoracionRepository.getDecoracionesPorDefecto()
+        )
     }
 
+    private fun recargarLibros() {
+        uiState = uiState.copy(
+            libroList = LibroRepository.getLibros().filter { it.mostradoEnEstanteria },
+            todosLosLibros = LibroRepository.getLibros()
+        )
+    }
 
     // Alta
 
@@ -36,12 +50,13 @@ class LibrosViewModel : ViewModel() {
                 titulo = titulo, tituloLomo = tituloLomo, descripcion = descripcion,
                 colorLomo = colorLomo, valoracion = valoracion,
                 tieneImagen = imagen.isNotBlank(), imagen = imagen,
-                altoEnDp = alturaLomo(indiceNuevo)
+                altoEnDp = alturaLomo(indiceNuevo),
+                esPropio = true
             )
         )
 
+        recargarLibros()
         uiState = uiState.copy(
-            libroList = LibroRepository.getLibros(),
             isAddDialogOpen = false,
             userMessage = "Libro añadido"
         )
@@ -63,8 +78,8 @@ class LibrosViewModel : ViewModel() {
                 tieneImagen = imagen.isNotBlank(), imagen = imagen
             )
         )
+        recargarLibros()
         uiState = uiState.copy(
-            libroList = LibroRepository.getLibros(),
             libroToEdit = null,
             userMessage = "Libro actualizado"
         )
@@ -77,39 +92,51 @@ class LibrosViewModel : ViewModel() {
     fun onConfirmDeleteLibro() {
         val libro = uiState.libroToDelete ?: return
         LibroRepository.deleteLibro(libro.id)
+        recargarLibros()
         uiState = uiState.copy(
-            libroList = LibroRepository.getLibros(),
             libroToDelete = null,
             userMessage = "Libro eliminado"
         )
     }
-
     fun onUserMessageShown() { uiState = uiState.copy(userMessage = null) }
 
     fun onColorFondoCambiado(color: Color?) {
         uiState = uiState.copy(colorFondo = color)
     }
 
-    fun onDecoracionClicked(baldaId: Int) {
+    fun onMostrarEnPrincipalCambiado(libro: Libro, mostrar: Boolean) {
+        LibroRepository.updateLibro(libro.copy(mostradoEnEstanteria = mostrar))
+        recargarLibros()
+    }
+    fun onDecoracionCambiada(baldaId: Int, decoracion: Decoracion?) {
         uiState = uiState.copy(
-            decoracionEnEdicion = baldaId,
-            isDecoracionDialogOpen = true
+            decoraciones = uiState.decoraciones + (baldaId to decoracion)
         )
     }
-
-    fun onDismissDecoracionDialog() {
+    fun onNuevaDecoracionUrlCambiada(url: String) {
+        uiState = uiState.copy(nuevaDecoracionUrl = url)
+    }
+    fun onAnadirDecoracion() {
+        val url = uiState.nuevaDecoracionUrl.trim()
+        if (url.isBlank()) return
+        DecoracionRepository.addDecoracion(
+            Decoracion(
+                nombre = "Decoración ${uiState.misDecoraciones.size + 1}",
+                url = url
+            )
+        )
         uiState = uiState.copy(
-            isDecoracionDialogOpen = false,
-            decoracionEnEdicion = null
+            misDecoraciones = DecoracionRepository.getMisDecoraciones(),
+            nuevaDecoracionUrl = ""
         )
     }
-
-    fun onDecoracionCambiada(baldaId: Int, resId: Int?) {
+    fun onBorrarDecoracion(id: String) {
+        DecoracionRepository.deleteDecoracion(id)
         uiState = uiState.copy(
-            decoraciones = uiState.decoraciones + (baldaId to resId),
-            isDecoracionDialogOpen = false,
-            decoracionEnEdicion = null
+            misDecoraciones = DecoracionRepository.getMisDecoraciones(),
+            decoraciones = uiState.decoraciones.mapValues {
+                if (it.value?.id == id) DecoracionRepository.hueco else it.value
+            }
         )
     }
-
 }

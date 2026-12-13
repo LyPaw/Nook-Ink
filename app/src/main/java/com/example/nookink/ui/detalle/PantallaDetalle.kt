@@ -36,7 +36,7 @@ fun PantallaDetalle(
     libro: Libro,
     onVolver: () -> Unit,
     onEditar: () -> Unit,
-    onBorrar: () -> Unit
+    onQuitarDeEstanteria: () -> Unit
 ) {
 
 
@@ -111,7 +111,9 @@ fun PantallaDetalle(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 OutlinedButton(onClick = onEditar, modifier = Modifier.weight(1f)) { Text("Editar") }
-                OutlinedButton(onClick = onBorrar, modifier = Modifier.weight(1f)) { Text("Eliminar") }
+                OutlinedButton(onClick = onQuitarDeEstanteria, modifier = Modifier.weight(1f)) {
+                    Text("Quitar de la estantería")
+                }
             }
 
             // Descripción del libro.
@@ -161,7 +163,7 @@ private fun PantallaDetallePreview() {
             ),
             onVolver = {},
             onEditar = {},
-            onBorrar = {}
+            onQuitarDeEstanteria = {}
         )
     }
 }

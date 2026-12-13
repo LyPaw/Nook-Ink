@@ -11,7 +11,7 @@ import com.example.nookink.ui.navegacion.Seccion
 import com.example.nookink.ui.navegacion.esSeccion
 import com.example.nookink.ui.navegacion.seccionesMenu
 
-val seccionesBarra = seccionesMenu.take(2)   // Estantería y Libro
+val seccionesBarra = seccionesMenu.take(3)   // Estantería y Libro
 
 @Composable
 fun BarraInferior(

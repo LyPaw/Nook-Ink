@@ -12,5 +12,6 @@ data class Libro(
     val tieneImagen: Boolean = false,
     val imagen: String = "",
     val mostradoEnEstanteria: Boolean = true,
-    val altoEnDp: Int = 110
+    val altoEnDp: Int = 110,
+    val esPropio: Boolean = false          // nuevo: 1984 y El principito son propios; los otros 14 son de prueba
 )

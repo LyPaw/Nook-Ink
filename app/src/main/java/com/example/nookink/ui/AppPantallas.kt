@@ -32,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.nookink.data.DecoracionRepository
 import com.example.nookink.ui.acercade.PantallaAcercaDe
 import com.example.nookink.ui.autenticacion.AuthViewModel
 import com.example.nookink.ui.autenticacion.PantallaLogin
@@ -40,11 +41,14 @@ import com.example.nookink.ui.autenticacion.PantallaRegistro
 import com.example.nookink.ui.detalle.PantallaDetalle
 import com.example.nookink.ui.dialogos.AddEditLibroDialog
 import com.example.nookink.ui.dialogos.ConfirmDeleteDialog
-import com.example.nookink.ui.dialogos.DialogoDecoracion
+import com.example.nookink.ui.estanteria.PantallaDecoracion
 import com.example.nookink.ui.estanteria.PantallaEstanteria
 import com.example.nookink.ui.formulario.PantallaFormulario
 import com.example.nookink.ui.navegacion.Rutas
 import com.example.nookink.ui.navegacion.irASeccion
+import com.example.nookink.ui.perfil.PantallaPerfil
+import com.example.nookink.ui.perfil.PantallaPolitica
+import com.example.nookink.ui.perfil.PantallaTodosLibros
 import kotlinx.coroutines.launch
 
 @Composable
@@ -64,7 +68,14 @@ fun AppPantallas(
     val entrada by navController.currentBackStackEntryAsState()
     val destino = entrada?.destination
     val enAreaPrincipal = destino?.hierarchy?.any { it.route == Rutas.PRINCIPAL } == true
-    val esDetalle = destino?.route == Rutas.DETALLE
+
+    val esNivelSuperior = when (destino?.route) {
+        Rutas.ESTANTERIA,
+        Rutas.FORMULARIO,
+        Rutas.PERFIL,
+        Rutas.ACERCA_DE -> true
+        else -> false
+    }
 
     val colorFondoEstanteria = uiState.colorFondo ?: MaterialTheme.colorScheme.background
 
@@ -72,6 +83,10 @@ fun AppPantallas(
         Rutas.ESTANTERIA -> "Estantería"
         Rutas.FORMULARIO -> "Nuevo libro"
         Rutas.ACERCA_DE -> "Acerca de"
+        Rutas.PERFIL -> "Usuario"
+        Rutas.TODOS_LIBROS -> "Todos los libros"
+        Rutas.POLITICA -> "Política"
+        Rutas.DECORACION -> "Decoración"
         Rutas.DETALLE -> uiState.libroList.find { it.id == entrada?.arguments?.getString("libroId") }?.titulo
             ?: "Detalle"
         else -> "Nook & Ink"
@@ -146,9 +161,16 @@ fun AppPantallas(
                 if (enAreaPrincipal) {
                     BarraSuperior(
                         titulo = titulo,
-                        esNivelSuperior = !esDetalle,
+                        esNivelSuperior = esNivelSuperior,
                         esInvitado = authUiState.esInvitado,
+                        mostrarNuevoLibro = destino?.route == Rutas.ESTANTERIA ||
+                                destino?.route == Rutas.FORMULARIO,
+                        mostrarMenuOpciones = //Estas pantallas son las que no tienen los 3 puntitos en la barra superior
+                                destino?.route != Rutas.DECORACION &&
+                                destino?.route != Rutas.TODOS_LIBROS &&
+                                destino?.route != Rutas.POLITICA,
                         onVolver = { navController.navigateUp() },
+
                         onAcercaDe = { navController.irASeccion(Rutas.ACERCA_DE) },
                         onNuevoLibro = {
                             if (authUiState.esInvitado) {
@@ -165,7 +187,6 @@ fun AppPantallas(
                             }
                         }
                     )
-
                 }
             },
             bottomBar = {
@@ -252,7 +273,9 @@ fun AppPantallas(
                                 }
                             },
                             onAbrirMenu = { scope.launch { drawerState.open() } },
-                            onDecoracionClick = { baldaId -> viewModel.onDecoracionClicked(baldaId) }
+                            onDecoracionClick = { baldaId ->
+                                navController.navigate(Rutas.decoracion(baldaId))
+                            }
                         )
                     }
                     composable(
@@ -272,19 +295,38 @@ fun AppPantallas(
                                         viewModel.onEditLibroClicked(libro)
                                     }
                                 },
-                                onBorrar = {
-                                    if (authUiState.esInvitado) {
-                                        sesion(navController, authViewModel)
-                                    } else {
-                                        viewModel.onDeleteLibroClicked(libro)
-                                    }
+                                onQuitarDeEstanteria = {
+                                    viewModel.onMostrarEnPrincipalCambiado(libro, false)
+                                    navController.popBackStack()
                                 }
+
                             )
                         } else {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text("El libro no existe")
                             }
                         }
+                    }
+                    composable(
+                        Rutas.DECORACION,
+                        arguments = listOf(navArgument("baldaId") { type = NavType.IntType })
+                    ) { entrada ->
+                        val baldaId = entrada.arguments?.getInt("baldaId") ?: 1
+                        PantallaDecoracion(
+                            baldaId = baldaId,
+                            publicas = uiState.decoracionesPublicas,
+                            propias = uiState.misDecoraciones,
+                            hueco = DecoracionRepository.hueco,
+                            seleccionada = uiState.decoraciones[baldaId],
+                            nuevaUrl = uiState.nuevaDecoracionUrl,
+                            onUrlCambiada = { viewModel.onNuevaDecoracionUrlCambiada(it) },
+                            onAnadir = { viewModel.onAnadirDecoracion() },
+                            onBorrar = { viewModel.onBorrarDecoracion(it) },
+                            onSeleccionar = { decoracion ->
+                                viewModel.onDecoracionCambiada(baldaId, decoracion)
+                                navController.popBackStack()
+                            },
+                        )
                     }
                     composable(Rutas.FORMULARIO) {
                         PantallaFormulario(
@@ -297,6 +339,34 @@ fun AppPantallas(
                     }
                     composable(Rutas.ACERCA_DE) {
                         PantallaAcercaDe(onVolver = { navController.popBackStack() })
+                    }
+                    composable(Rutas.PERFIL) {
+                        PantallaPerfil(
+                            usuario = authUiState.usuario,
+                            esInvitado = authUiState.esInvitado,
+                            onCerrarSesion = {
+                                if (authUiState.esInvitado) {
+                                    authViewModel.prepararLogin()
+                                } else {
+                                    authViewModel.cerrarSesion()
+                                }
+                            },
+                            onTodosLosLibros = { navController.navigate(Rutas.TODOS_LIBROS) },
+                            onPolitica = { navController.navigate(Rutas.POLITICA) }
+                        )
+                    }
+                    composable(Rutas.TODOS_LIBROS) {
+                        PantallaTodosLibros(
+                            libros = uiState.todosLosLibros,
+                            onMostrarCambiado = { libro, mostrar ->
+                                viewModel.onMostrarEnPrincipalCambiado(libro, mostrar)
+                            },
+                            onBorrar = { viewModel.onDeleteLibroClicked(it) },
+                            onEditar = { viewModel.onEditLibroClicked(it) }
+                        )
+                    }
+                    composable(Rutas.POLITICA) {
+                        PantallaPolitica()
                     }
                 }
             }
@@ -336,15 +406,6 @@ fun AppPantallas(
             }
         )
     }
-    val baldaEnEdicion = uiState.decoracionEnEdicion
-
-    if (uiState.isDecoracionDialogOpen && baldaEnEdicion != null) {
-        DialogoDecoracion(
-            onSeleccionar = { viewModel.onDecoracionCambiada(baldaEnEdicion, it) },
-            onDismiss = { viewModel.onDismissDecoracionDialog() }
-        )
-    }
-
 }
 
 private fun sesion(
