@@ -24,7 +24,7 @@ fun PantallaAcercaDe(onVolver: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text("Nook & Ink", style = MaterialTheme.typography.headlineMedium)
-            Text("Versión 1.3", style = MaterialTheme.typography.bodyLarge)
+            Text("Versión 1.5", style = MaterialTheme.typography.bodyLarge)
             Text(
                 "Una biblioteca personal: estantería, detalle y gestión de libros.",
                 style = MaterialTheme.typography.bodyLarge

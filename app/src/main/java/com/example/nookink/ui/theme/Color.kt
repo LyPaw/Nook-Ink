@@ -12,6 +12,11 @@ val ColorFondoTarjetaBalda = Color(0xFFFFFBF5)
 // Color de la tabla de madera sobre la que se apoyan los libros.
 val ColorTablaDeMadera = Color(0xFFC49361)
 
+// Colores de las cabeceras y divisores de las secciones de decoraciones.
+val ColorNavidad = Color(0xFF1B5E20)
+val ColorPublicas = Color(0xFF1565C0)
+val ColorPropias = Color(0xFF6A1B9A)
+
 // Interior y borde de cada libro.
 val ColorBordeLibro = Color.DarkGray
 

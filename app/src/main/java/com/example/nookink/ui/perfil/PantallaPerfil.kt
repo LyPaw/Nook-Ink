@@ -50,6 +50,8 @@ fun PantallaPerfil(
                 Icon(Icons.Default.Edit, contentDescription = "Cambiar foto")
             }
         }
+        Text(usuario?.nombre ?: "Invitado", style = MaterialTheme.typography.titleMedium)
+        Text(usuario?.email ?: "", style = MaterialTheme.typography.bodyMedium)
 
         OutlinedButton(onClick = onCerrarSesion) {
             Text(if (esInvitado) "Iniciar Sesión" else "Cerrar sesión")

@@ -296,8 +296,12 @@ fun AppPantallas(
                                     }
                                 },
                                 onQuitarDeEstanteria = {
-                                    viewModel.onMostrarEnPrincipalCambiado(libro, false)
-                                    navController.popBackStack()
+                                    if (authUiState.esInvitado) {
+                                        sesion(navController, authViewModel)
+                                    } else {
+                                        viewModel.onMostrarEnPrincipalCambiado(libro, false)
+                                        navController.popBackStack()
+                                    }
                                 }
 
                             )
@@ -316,6 +320,7 @@ fun AppPantallas(
                             baldaId = baldaId,
                             publicas = uiState.decoracionesPublicas,
                             propias = uiState.misDecoraciones,
+                            navidad = if (uiState.esNavidad) uiState.decoracionesNavidad else emptyList(),
                             hueco = DecoracionRepository.hueco,
                             seleccionada = uiState.decoraciones[baldaId],
                             nuevaUrl = uiState.nuevaDecoracionUrl,
@@ -359,10 +364,26 @@ fun AppPantallas(
                         PantallaTodosLibros(
                             libros = uiState.todosLosLibros,
                             onMostrarCambiado = { libro, mostrar ->
-                                viewModel.onMostrarEnPrincipalCambiado(libro, mostrar)
+                                if (authUiState.esInvitado) {
+                                    sesion(navController, authViewModel)
+                                } else {
+                                    viewModel.onMostrarEnPrincipalCambiado(libro, mostrar)
+                                }
                             },
-                            onBorrar = { viewModel.onDeleteLibroClicked(it) },
-                            onEditar = { viewModel.onEditLibroClicked(it) }
+                            onBorrar = {
+                                if (authUiState.esInvitado) {
+                                    sesion(navController, authViewModel)
+                                } else {
+                                    viewModel.onDeleteLibroClicked(it)
+                                }
+                            },
+                            onEditar = {
+                                if (authUiState.esInvitado) {
+                                    sesion(navController, authViewModel)
+                                } else {
+                                    viewModel.onEditLibroClicked(it)
+                                }
+                            }
                         )
                     }
                     composable(Rutas.POLITICA) {
@@ -385,7 +406,6 @@ fun AppPantallas(
             onDismiss = { viewModel.onDismissDeleteDialog() },
             onConfirm = {
                 viewModel.onConfirmDeleteLibro()
-                navController.popBackStack()
             }
         )
     }

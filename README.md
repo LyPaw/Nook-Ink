@@ -1,18 +1,16 @@
-# Nook & Ink
-
-**Versión 1.1 · Desarrollo de las primeras pantallas con Jetpack Compose**
+**Versión 1.5 · Lista global y datos compartidos**
 
 ---
 
 ### Sobre el proyecto
 
-Nook & Ink continúa su desarrollo pasando de la fase de diseño y prototipado a la creación de la aplicación. En esta versión se implementan las dos primeras pantallas utilizando Jetpack Compose: una estantería con libros de ejemplo y una pantalla de detalle con la información de cada libro.
+Nook & Ink es una biblioteca personal hecha con Jetpack Compose. En esta versión se añaden dos listas diferenciadas: las decoraciones públicas, comunes para todos los usuarios y de solo consulta, y las decoraciones propias, que cada usuario puede añadir con una URL y borrar. También se recupera el perfil y la lista «Todos los libros» del prototipo, separando «quitar de la estantería» de «eliminar de la cuenta».
 
 ### Esta versión incluye
 
-- Creación de la pantalla principal de estantería.
-- Pantalla de detalle de cada libro.
-- Conexión entre ambas pantallas mediante la gestión del estado en Compose.
-- Datos de ejemplo para mostrar los libros.
-- Adaptación de las pantallas a la orientación del dispositivo.
-- Estructura inicial preparada para futuras funcionalidades.
+- Dos listas de decoraciones: públicas (solo lectura) y propias (alta y borrado con confirmación).
+- Pantalla de decoraciones en lugar del diálogo de la versión anterior.
+- Decoración de Navidad que aparece en diciembre.
+- Pantalla de Perfil con acceso a «Todos los libros» y «Política».
+- «Todos los libros» con interruptor «Mostrar en Principal» y borrado definitivo.
+- Barra inferior con Estantería, Libro y Usuario.

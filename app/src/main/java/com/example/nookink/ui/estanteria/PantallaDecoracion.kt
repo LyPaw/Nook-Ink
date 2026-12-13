@@ -21,15 +21,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.nookink.model.Decoracion
+import com.example.nookink.ui.theme.ColorNavidad
+import com.example.nookink.ui.theme.ColorPropias
+import com.example.nookink.ui.theme.ColorPublicas
 
 @Composable
 fun PantallaDecoracion(
     baldaId: Int,
     publicas: List<Decoracion>,
     propias: List<Decoracion>,
+    navidad: List<Decoracion>,
     hueco: Decoracion,
     seleccionada: Decoracion?,
     nuevaUrl: String,
@@ -52,7 +57,72 @@ fun PantallaDecoracion(
             style = MaterialTheme.typography.headlineMedium
         )
 
-        Text("Públicas (solo se pueden consultar)", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(16.dp))
+
+        if (navidad.isNotEmpty()) {
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(ColorNavidad)
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Edición Navidad",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            HorizontalDivider(
+                color = ColorNavidad,
+                thickness = 2.dp
+            )
+
+            navidad.chunked(2).forEach { fila ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    fila.forEach { decoracion ->
+                        TarjetaDecoracion(
+                            decoracion = decoracion,
+                            seleccionada = seleccionada,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { onSeleccionar(decoracion) }
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                color = ColorNavidad,
+                thickness = 2.dp
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ColorPublicas)
+                .padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Públicas (solo se pueden consultar)",
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
+        }
+
+        HorizontalDivider(
+            color = ColorPublicas,
+            thickness = 2.dp
+        )
 
         (publicas + hueco).chunked(2).forEach { fila ->
             Row(
@@ -70,10 +140,30 @@ fun PantallaDecoracion(
                 }
             }
         }
+        HorizontalDivider(
+            color = ColorPublicas,
+            thickness = 2.dp
+        )
 
-        HorizontalDivider()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(ColorPropias)
+                .padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "Propias (puedes añadir y borrar)",
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                textAlign = TextAlign.Center
+            )
+        }
 
-        Text("Propias (puedes añadir y borrar)", style = MaterialTheme.typography.titleMedium)
+        HorizontalDivider(
+            color = ColorPropias,
+            thickness = 2.dp
+        )
 
         if (propias.isEmpty()) {
             Text(
@@ -123,6 +213,11 @@ fun PantallaDecoracion(
                 }
             }
         }
+
+        HorizontalDivider(
+            color = ColorPropias,
+            thickness = 2.dp
+        )
 
         OutlinedTextField(
             value = nuevaUrl,

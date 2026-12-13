@@ -13,6 +13,8 @@ data class LibrosUiState(
     val userMessage: String? = null,
     val colorFondo: Color? = null,
     val decoracionesPublicas: List<Decoracion> = emptyList(),
+    val decoracionesNavidad: List<Decoracion> = emptyList(),
+    val esNavidad: Boolean = false,
     val misDecoraciones: List<Decoracion> = emptyList(),
     val nuevaDecoracionUrl: String = "",
     val decoraciones: Map<Int, Decoracion?> = emptyMap()

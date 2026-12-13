@@ -10,6 +10,9 @@ import com.example.nookink.data.LibroRepository
 import com.example.nookink.data.alturaLomo
 import com.example.nookink.model.Decoracion
 import com.example.nookink.model.Libro
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 class LibrosViewModel : ViewModel() {
@@ -22,6 +25,8 @@ class LibrosViewModel : ViewModel() {
             libroList = LibroRepository.getLibros().filter { it.mostradoEnEstanteria },
             todosLosLibros = LibroRepository.getLibros(),
             decoracionesPublicas = DecoracionRepository.getDecoracionesPublicas(),
+            decoracionesNavidad = DecoracionRepository.getDecoracionesNavidad(),
+            esNavidad = SimpleDateFormat("MM", Locale.getDefault()).format(Date()) == "12",
             misDecoraciones = DecoracionRepository.getMisDecoraciones(),
             decoraciones = DecoracionRepository.getDecoracionesPorDefecto()
         )
